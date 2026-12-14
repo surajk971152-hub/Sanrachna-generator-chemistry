@@ -1,0 +1,275 @@
+```html
+<!DOCTYPE html>
+<html lang="hi" class="light">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>आईयूपीएसी (IUPAC) नाम एवं संरचना जनरेटर - कक्षा 12 रसायन विज्ञान</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Hind & Inter for crisp Hindi + Chemical Formula rendering -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Hind:wght@400;500;600;700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+    <!-- Font Awesome for clean icons -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css">
+    <script>
+        tailwind.config = {
+            darkMode: 'class',
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['Hind', 'Inter', 'sans-serif'],
+                        mono: ['JetBrains Mono', 'monospace'],
+                    },
+                    colors: {
+                        chem: {
+                            50: '#f0f9ff',
+                            100: '#e0f2fe',
+                            500: '#0ea5e9',
+                            600: '#0284c7',
+                            700: '#0369a1',
+                            900: '#0c4a6e',
+                        }
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            font-family: 'Hind', 'Inter', sans-serif;
+            transition: background-color 0.3s ease, color 0.3s ease;
+        }
+        .chem-formula sub {
+            font-size: 0.72em;
+            line-height: 0;
+            position: relative;
+            vertical-align: baseline;
+            bottom: -0.22em;
+        }
+        /* Custom subtle grid background for chemistry canvas */
+        .chem-grid-bg {
+            background-image: radial-gradient(#cbd5e1 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        .dark .chem-grid-bg {
+            background-image: radial-gradient(#334155 1px, transparent 1px);
+            background-size: 20px 20px;
+        }
+        /* Smooth scrollbar */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #94a3b8;
+            border-radius: 9999px;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 dark:bg-slate-950 dark:text-slate-100 min-h-screen flex flex-col">
+
+    <!-- Toast Notification Banner (Replaces alert) -->
+    <div id="toast-container" class="fixed top-4 right-4 z-50 flex flex-col gap-2 pointer-events-none"></div>
+
+    <!-- Header Navigation -->
+    <header class="sticky top-0 z-40 bg-white/90 dark:bg-slate-900/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-wrap items-center justify-between gap-3">
+            <div class="flex items-center gap-3">
+                <div class="w-11 h-11 rounded-xl bg-gradient-to-br from-sky-500 to-indigo-600 flex items-center justify-center text-white shadow-md">
+                    <i class="fa-solid fa-flask-vial text-xl"></i>
+                </div>
+                <div>
+    <header class="sticky top-0 z-40 bg-white/95 dark:bg-slate-900/95 backdrop-blur-md border-b border-slate-200 dark:border-slate-800 shadow-sm">
+        <div class="max-w-5xl mx-auto px-4 py-3 flex items-center justify-between gap-2">
+            <div class="flex items-center gap-2.5">
+                <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500 to-emerald-500 flex items-center justify-center text-white shadow">
+                    <i class="fa-solid fa-flask-vial text-lg"></i>
+                </div>
+                <div>
+                    <div class="flex items-center gap-2">
+                        <h1 class="text-base sm:text-xl font-bold text-slate-900 dark:text-white">
+                            आसान IUPAC लैब
+                        </h1>
+                        <span class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-sky-100 text-sky-800 dark:bg-sky-900/60 dark:text-sky-300">
+                            कक्षा 12
+                        </span>
+                    </div>
+                    <p class="text-[11px] sm:text-xs text-slate-500 dark:text-slate-400">नाम से संरचना &bull; टैप करके नाम जानें</p>
+                </div>
+            </div>
+
+            <div class="flex items-center gap-2">
+                <button onclick="openRulesModal()" class="px-3 py-2 rounded-xl text-xs sm:text-sm font-semibold bg-sky-50 hover:bg-sky-100 text-sky-700 dark:bg-sky-950/70 dark:text-sky-300 border border-sky-200 dark:border-sky-800 transition flex items-center gap-1.5">
+                    <i class="fa-solid fa-book-open"></i>
+                    <span>नियम चार्ट</span>
+                </button>
+                <button id="theme-toggle" onclick="toggleTheme()" class="w-9 h-9 rounded-xl bg-slate-100 hover:bg-slate-200 dark:bg-slate-800 text-slate-700 dark:text-slate-200 flex items-center justify-center transition" title="थीम बदलें">
+                    <i id="theme-icon" class="fa-solid fa-moon"></i>
+                </button>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content -->
+    <main class="flex-1 max-w-5xl w-full mx-auto px-3 sm:px-6 py-4 sm:py-6">
+        
+        <!-- Ultra-Simple 2 Big Mode Tabs -->
+        <div class="grid grid-cols-2 gap-2 p-1.5 rounded-2xl bg-slate-200/80 dark:bg-slate-900 border border-slate-300/60 dark:border-slate-800 mb-5">
+            <button id="tab-name-to-struct" onclick="switchMode('name-to-struct')" class="py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-base font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 bg-white dark:bg-slate-800 text-sky-600 dark:text-sky-400 shadow">
+                <i class="fa-solid fa-magnifying-glass text-base"></i>
+                <span>1. नाम लिखें ➔ संरचना देखें</span>
+            </button>
+            <button id="tab-struct-to-name" onclick="switchMode('struct-to-name')" class="py-3 px-2 sm:px-4 rounded-xl text-xs sm:text-base font-bold transition-all flex flex-col sm:flex-row items-center justify-center gap-1.5 text-slate-600 dark:text-slate-400 hover:text-slate-900 dark:hover:text-white">
+                <i class="fa-solid fa-hand-pointer text-base"></i>
+                <span>2. संरचना बनाएं ➔ नाम जानें</span>
+            </button>
+        </div>
+
+        <!-- ==================== TAB 1: NAME TO STRUCTURE (SMART SEARCH) ==================== -->
+        <section id="section-name-to-struct" class="space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800">
+                <label for="iupac-input" class="block text-sm sm:text-base font-bold text-slate-800 dark:text-slate-100 mb-2">
+                    यहाँ IUPAC नाम लिखें या बोलें (हिंदी या अंग्रेजी में):
+                </label>
+                <div class="flex flex-col sm:flex-row gap-2.5">
+                    <div class="relative flex-1 flex items-center">
+                        <input type="text" id="iupac-input" 
+                            placeholder="जैसे: 2-chlorobutane, ethanol, प्रोपेनोन..." 
+                            class="w-full pl-4 pr-20 py-3.5 rounded-xl border-2 border-slate-200 dark:border-slate-700 bg-slate-50 dark:bg-slate-950 text-slate-900 dark:text-white focus:border-sky-500 outline-none text-base font-semibold transition"
+                            oninput="handleLiveSearch()"
+                            onkeydown="if(event.key==='Enter') handleNameSearch()">
+                        
+                        <div class="absolute right-2 flex items-center gap-1">
+                            <button onclick="startVoiceInput()" id="voice-btn" class="w-9 h-9 rounded-lg bg-sky-100 hover:bg-sky-200 dark:bg-sky-900/60 text-sky-700 dark:text-sky-300 flex items-center justify-center transition" title="बोलकर नाम लिखें">
+                                <i class="fa-solid fa-microphone"></i>
+                            </button>
+                            <button onclick="clearSearchInput()" class="w-8 h-8 rounded-lg text-slate-400 hover:text-slate-600 dark:hover:text-slate-200 flex items-center justify-center" title="साफ़ करें">
+                                <i class="fa-solid fa-xmark"></i>
+                            </button>
+                        </div>
+                    </div>
+                    <button onclick="handleNameSearch()" class="px-6 py-3.5 rounded-xl bg-sky-600 hover:bg-sky-500 active:scale-[0.99] text-white font-bold shadow-sm transition flex items-center justify-center gap-2 shrink-0 text-base">
+                        <i class="fa-solid fa-wand-magic-sparkles"></i>
+                        <span>संरचना बनाएं</span>
+                    </button>
+                </div>
+
+                <!-- One-Click Board Exam Quick Chips -->
+                <div class="mt-4">
+                    <p class="text-xs font-bold text-slate-500 dark:text-slate-400 mb-2 flex items-center gap-1">
+                        <i class="fa-solid fa-bolt text-amber-500"></i> बोर्ड परीक्षा के प्रमुख उदाहरण (सिर्फ एक क्लिक करें):
+                    </p>
+                    <div class="flex flex-wrap gap-1.5 sm:gap-2" id="quick-chips">
+                        <!-- Populated by JS -->
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== TAB 2: TAP-TO-BUILD STRUCTURE TO NAME ==================== -->
+        <section id="section-struct-to-name" class="hidden space-y-4">
+            <div class="bg-white dark:bg-slate-900 rounded-2xl p-4 sm:p-5 shadow-sm border border-slate-200 dark:border-slate-800 space-y-4">
+                
+                <!-- Top Bar: Step 1 (C1 to C8 Buttons) + Reset -->
+                <div class="flex flex-wrap items-center justify-between gap-2 pb-3 border-b border-slate-100 dark:border-slate-800">
+                    <div>
+                        <span class="text-xs font-bold text-sky-600 dark:text-sky-400 uppercase tracking-wide">स्टेप 1: कार्बन की संख्या चुनें (C1 से C8)</span>
+                        <div class="flex flex-wrap gap-1.5 mt-1.5" id="chain-length-buttons">
+                            <!-- C1 to C8 Big Tap Buttons populated by JS -->
+                        </div>
+                    </div>
+                    <button onclick="resetBuilder()" class="px-3.5 py-2.5 rounded-xl text-xs sm:text-sm font-bold bg-rose-50 hover:bg-rose-100 text-rose-600 dark:bg-rose-950/60 dark:text-rose-400 border border-rose-200 dark:border-rose-800 transition flex items-center gap-1.5 self-end">
+                        <i class="fa-solid fa-rotate-left"></i>
+                        <span>साफ़ करें (Reset)</span>
+                    </button>
+                </div>
+
+                <!-- Interactive Tap Instructions Banner -->
+                <div class="p-3 rounded-xl bg-emerald-50/80 dark:bg-emerald-950/40 border border-emerald-200 dark:border-emerald-800/60 flex flex-wrap items-center justify-between gap-2 text-xs sm:text-sm text-emerald-900 dark:text-emerald-200">
+                    <div class="flex items-center gap-2">
+                        <i class="fa-solid fa-circle-info text-emerald-600 dark:text-emerald-400 text-base"></i>
+                        <span><strong>आसान तरीका:</strong> नीचे चित्र में किसी भी <strong>कार्बन (C)</strong> पर टैप करके समूह जोड़ें, या दो कार्बन के बीच की <strong>लाइन (—)</strong> पर टैप करके <strong>एकल/द्वि/त्रि बंध</strong> बदलें!</span>
+                    </div>
+                </div>
+
+                <!-- Step 3: Big Tap Buttons for Selected Carbon -->
+                <div class="p-3.5 rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800">
+                    <div class="flex items-center justify-between mb-2.5">
+                        <span class="text-xs sm:text-sm font-bold text-slate-800 dark:text-slate-100">
+                            <span class="inline-block px-2 py-0.5 rounded-md bg-sky-600 text-white mr-1">C<span id="sub-pos-label">1</span></span>
+                            पर क्रियात्मक समूह या शाखा लगाएं:
+                        </span>
+                        <button onclick="clearCarbonSubstituents()" class="text-xs font-bold text-rose-600 dark:text-rose-400 hover:underline flex items-center gap-1">
+                            <i class="fa-solid fa-eraser"></i> हटाएं (केवल H रखें)
+                        </button>
+                    </div>
+
+                    <div class="grid grid-cols-3 sm:grid-cols-6 gap-2">
+                        <button onclick="toggleSubstituent('OH')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-rose-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-rose-600 dark:text-rose-400">-OH</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">अल्कोहल</span>
+                        </button>
+                        <button onclick="toggleSubstituent('CHO')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-orange-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-orange-600 dark:text-orange-400">-CHO</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">एल्डिहाइड</span>
+                        </button>
+                        <button onclick="toggleSubstituent('COOH')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-red-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-red-600 dark:text-red-400">-COOH</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">अम्ल</span>
+                        </button>
+                        <button onclick="toggleSubstituent('CO')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-amber-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-amber-600 dark:text-amber-400">=O</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">कीटोन</span>
+                        </button>
+                        <button onclick="toggleSubstituent('Me')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-sky-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-sky-600 dark:text-sky-400">-CH₃</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">मेथिल</span>
+                        </button>
+                        <button onclick="toggleSubstituent('Et')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-sky-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-sky-600 dark:text-sky-400">-C₂H₅</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">एथिल</span>
+                        </button>
+                        <button onclick="toggleSubstituent('Cl')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-emerald-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-emerald-600 dark:text-emerald-400">-Cl</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">क्लोरो</span>
+                        </button>
+                        <button onclick="toggleSubstituent('Br')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-amber-600 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-amber-700 dark:text-amber-400">-Br</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">ब्रोमो</span>
+                        </button>
+                        <button onclick="toggleSubstituent('I')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-purple-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-purple-600 dark:text-purple-400">-I</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">आयोडो</span>
+                        </button>
+                        <button onclick="toggleSubstituent('F')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-teal-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-teal-600 dark:text-teal-400">-F</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">फ्लोरो</span>
+                        </button>
+                        <button onclick="toggleSubstituent('NH2')" class="p-2 rounded-xl bg-white dark:bg-slate-900 border-2 border-slate-200 dark:border-slate-800 hover:border-indigo-500 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-indigo-600 dark:text-indigo-400">-NH₂</span>
+                            <span class="block text-[11px] font-semibold text-slate-600 dark:text-slate-400">ऐमीन</span>
+                        </button>
+                        <button onclick="cycleSelectedBond()" class="p-2 rounded-xl bg-emerald-50 dark:bg-emerald-950/60 border-2 border-emerald-300 dark:border-emerald-700 hover:bg-emerald-100 active:scale-95 transition text-center shadow-sm">
+                            <span class="block font-mono font-bold text-sm text-emerald-700 dark:text-emerald-300">— / = / ≡</span>
+                            <span class="block text-[11px] font-semibold text-emerald-700 dark:text-emerald-400">बंध बदलें</span>
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- ==================== LIVE RESULT & STRUCTURE CARD ==================== -->
+        <section class="mt-4 space-y-4">
+            
+            <!-- Instant IUPAC Name Banner (Always Prominent on Mobile & Desktop) -->
+            <div class="bg-gradient-to-r from-sky-600 to-emerald-600 rounded-2xl p-4 sm:p-5 text-white shadow-md">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div>
+                        <span class="text-xs font-bold uppercase tracking-wider text-sky-100 block">सही आईयूपीएसी (IUPAC) नाम:</span>
+                        <div class="flex flex-wrap items-baseline gap-x-3 gap-y-1 mt-0.5">
+              
